@@ -1,9 +1,47 @@
 describe("sign-in-form", () => {
-  it("todo", () => {
+  it("displays the Sign In form", () => {
+    //  So the UI seems a bit weird, I don't like how there is a "CREATE A CAMPAIGN" button
+    //  as though you can do that before logging in. Thankfully it doesn't let you and
+    //  redirects to the login instead, but don't think you should have to click that or the
+    //  login button to get to the login form, I think the login form should be the only thing
+    //  available before logging in, like how we do it in ShiftKey's ScheduleX app:
+    //  https://schedule.onshift.com/
+    //  , so I'm going to redirect there like that's what it does:
     cy.visit("http://localhost:3000/login");
 
     cy.url().should("equal", "http://localhost:3000/login");
 
     cy.get("h1").should("have.text", "Welcome back!").should("be.visible");
+    cy.get("h2")
+      .should("have.text", "Please sign in to continue")
+      .should("be.visible");
+
+    cy.get("label").should("have.length", 2);
+    cy.get("input").should("have.length", 2);
+
+    cy.get("label").eq(0).should("have.text", "Username").should("be.visible");
+    cy.get("input").eq(0).should("be.enabled");
+
+    cy.get("label").eq(1).should("have.text", "Password").should("be.visible");
+    cy.get("input").eq(1).should("be.enabled");
+
+    //  "I forgot my password" seems to be an unfinished feature
+    //  since it just goes back to /login? Ideally, that should be hidden
+    //  behind a LaunchDarkly flag until it's done,
+    //  or if you guys don't use LaunchDarkly or another feature flag tool,
+    //  then at least have the component commented-out on the login form until it's ready.
+    //  I'm not going to test the link's presence,
+    //  since I don't think it should even be visible yet.
+
+    /*cy.get("a")
+      .eq(2)
+      .should("have.text", "I forgot my password")
+      .should("be.visible");*/
+
+    cy.get("button")
+      .eq(1)
+      .should("have.text", "Sign In")
+      .should("be.visible")
+      .should("be.enabled");
   });
 });
