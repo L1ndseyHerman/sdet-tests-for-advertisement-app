@@ -52,8 +52,8 @@ describe("sign-in-form", () => {
     cy.get("input").eq(1).type("Test123");
     cy.get("button").eq(1).click();
 
-    //  I'd say the loading spinner is just nice-looking UI more
-    //  than something that desperately needs to work, so not testing it.
+    //  Make sure the button disables so u can't submit data twice!
+    cy.get("button").eq(1).should("be.visible").should("be.disabled");
 
     //  The page was taking awhile to change, at least on my slow laptop.
     //  It was taking about 20000 - 25000, so I made the timeout double that
@@ -67,15 +67,17 @@ describe("sign-in-form", () => {
 
   //  Could be nice to test the another good username, but let's pretend there's not time.
 
+  const errorMessageTimeout = 20000;
+
   it("doesn't let you login with a username that's incorrect", () => {
     cy.get("input").eq(0).type("3@test.com");
     cy.get("input").eq(1).type("Test123");
     cy.get("button").eq(1).click();
 
-    cy.get("p", { timeout: 50000 })
-      .eq(0)
-      .should("have.text", "Username or password is incorrect.")
-      .should("be.visible");
+    //  This was also a bit slow but not as much, going with 20000:
+    cy.contains("Username or password is incorrect.", {
+      timeout: errorMessageTimeout,
+    }).should("be.visible");
   });
 
   it("doesn't let you login with a password that's incorrect", () => {
@@ -83,10 +85,9 @@ describe("sign-in-form", () => {
     cy.get("input").eq(1).type("1");
     cy.get("button").eq(1).click();
 
-    cy.get("p", { timeout: 50000 })
-      .eq(0)
-      .should("have.text", "Username or password is incorrect.")
-      .should("be.visible");
+    cy.contains("Username or password is incorrect.", {
+      timeout: errorMessageTimeout,
+    }).should("be.visible");
   });
 
   it("can display additional error messages", () => {
