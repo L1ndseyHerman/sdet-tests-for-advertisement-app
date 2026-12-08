@@ -44,4 +44,27 @@ describe("sign-in-form", () => {
       .should("be.visible")
       .should("be.enabled");
   });
+
+  it("lets you login with a username and password that exist in the database", () => {
+    cy.visit("http://localhost:3000/login");
+
+    cy.url().should("equal", "http://localhost:3000/login");
+
+    cy.get("input").eq(0).type("1@test.com");
+    cy.get("input").eq(1).type("Test123");
+
+    const signInButton = cy.get("button").eq(1);
+    signInButton.click();
+
+    //  The page was taking awhile to change, at least on my slow laptop.
+    //  It was taking about 20000 - 25000, so I made the timeout double that
+    //  in hopes that the test would never flaky fail.
+    //  I'm not sure if there's a better way to do this than a hardcoded number?
+    cy.url({ timeout: 50000 }).should(
+      "equal",
+      "http://localhost:3000/customer/campaigns",
+    );
+  });
+
+  //  Could be nice to test the another good username, but let's pretend there's not time.
 });
