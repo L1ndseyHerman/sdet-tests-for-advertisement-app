@@ -1,5 +1,5 @@
 describe("sign-in-form", () => {
-  it("displays the Sign In form", () => {
+  beforeEach(() => {
     //  So the UI seems a bit weird, I don't like how there is a "CREATE A CAMPAIGN" button
     //  as though you can do that before logging in. Thankfully it doesn't let you and
     //  redirects to the login instead, but don't think you should have to click that or the
@@ -10,7 +10,8 @@ describe("sign-in-form", () => {
     cy.visit("http://localhost:3000/login");
 
     cy.url().should("equal", "http://localhost:3000/login");
-
+  });
+  it("displays the Sign In form", () => {
     cy.get("h1").should("have.text", "Welcome back!").should("be.visible");
     cy.get("h2")
       .should("have.text", "Please sign in to continue")
@@ -46,15 +47,12 @@ describe("sign-in-form", () => {
   });
 
   it("lets you login with a username and password that exist in the database", () => {
-    cy.visit("http://localhost:3000/login");
-
-    cy.url().should("equal", "http://localhost:3000/login");
-
     cy.get("input").eq(0).type("1@test.com");
     cy.get("input").eq(1).type("Test123");
+    cy.get("button").eq(1).click();
 
-    const signInButton = cy.get("button").eq(1);
-    signInButton.click();
+    //  I'd say the loading spinner is just nice-looking UI more
+    //  than something that desperately needs to work, so not testing it.
 
     //  The page was taking awhile to change, at least on my slow laptop.
     //  It was taking about 20000 - 25000, so I made the timeout double that
