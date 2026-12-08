@@ -11,6 +11,7 @@ describe("sign-in-form", () => {
 
     cy.url().should("equal", "http://localhost:3000/login");
   });
+
   it("displays the Sign In form", () => {
     cy.get("h1").should("have.text", "Welcome back!").should("be.visible");
     cy.get("h2")
@@ -110,4 +111,42 @@ describe("sign-in-form", () => {
   //  I'm not that concerned about an email regex on a login form though,
   //  I'd be more concerned about it on a signup form,
   //  where I would hope the password input would have a regex as well.
+
+  it("looks good at a phone screen size too", () => {
+    //  Ok, so at ShiftKey, someone did a survey and our customers usually use
+    //  either a computer or a phone, not tablets so much. Our UX/UI
+    //  designer says to support modern phone sizes, the smallest of which are
+    //  Samsung phones at 360px wide. Something about really old iPhones are 320px wide,
+    //  but it's ok to not support them. So I do a basic test to make sure each screen
+    //  looks alright at a phone size. Maybe more if the phone layout is supposed
+    //  to look way different than desktop on that page.
+
+    //  Speaking of which, this page doesn't look the prettiest at this size, with the inputs,
+    //  button and some text touching the edges of the screen horizontally.
+    //  I'd recommend adding a little margin-left/right or padding-left/right,
+    //  just like 20px or something. Maybe also center "Please sign in to continue"
+    //  and let "I forgot my password" and the "SIGN IN" button be on their own lines
+    //  instead of flexed left and right.
+    cy.viewport(360, 700);
+
+    cy.get("h1").should("have.text", "Welcome back!").should("be.visible");
+    cy.get("h2")
+      .should("have.text", "Please sign in to continue")
+      .should("be.visible");
+
+    cy.get("label").should("have.length", 2);
+    cy.get("input").should("have.length", 2);
+
+    cy.get("label").eq(0).should("have.text", "Username").should("be.visible");
+    cy.get("input").eq(0).should("be.enabled");
+
+    cy.get("label").eq(1).should("have.text", "Password").should("be.visible");
+    cy.get("input").eq(1).should("be.enabled");
+
+    cy.get("button")
+      .eq(1)
+      .should("have.text", "Sign In")
+      .should("be.visible")
+      .should("be.enabled");
+  });
 });
