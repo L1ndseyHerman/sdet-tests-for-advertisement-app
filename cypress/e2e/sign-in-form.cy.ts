@@ -87,4 +87,27 @@ describe("sign-in-form", () => {
       .should("have.text", "Username or password is incorrect.")
       .should("be.visible");
   });
+
+  it("can display additional error messages", () => {
+    cy.get("button").eq(1).click();
+
+    cy.get("p", { timeout: 50000 })
+      .eq(0)
+      .should("have.text", "Username is required.")
+      .should("be.visible");
+
+    cy.get("p", { timeout: 50000 })
+      .eq(1)
+      .should("have.text", "Password is required.")
+      .should("be.visible");
+  });
+
+  //  There is more I could test error message-wise.
+  //  I could test that if only one input is empty,
+  //  it only shows the error for that one.
+  //  I think a unit test might be a better place for small details like that though.
+  //  I also noticed some email regex error that can show on the username input.
+  //  I'm not that concerned about an email regex on a login form though,
+  //  I'd be more concerned about it on a signup form,
+  //  where I would hope the password input would have a regex as well.
 });
