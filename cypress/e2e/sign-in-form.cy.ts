@@ -65,4 +65,26 @@ describe("sign-in-form", () => {
   });
 
   //  Could be nice to test the another good username, but let's pretend there's not time.
+
+  it("doesn't let you login with a username that's incorrect", () => {
+    cy.get("input").eq(0).type("3@test.com");
+    cy.get("input").eq(1).type("Test123");
+    cy.get("button").eq(1).click();
+
+    cy.get("p", { timeout: 50000 })
+      .eq(0)
+      .should("have.text", "Username or password is incorrect.")
+      .should("be.visible");
+  });
+
+  it("doesn't let you login with a password that's incorrect", () => {
+    cy.get("input").eq(0).type("1@test.com");
+    cy.get("input").eq(1).type("1");
+    cy.get("button").eq(1).click();
+
+    cy.get("p", { timeout: 50000 })
+      .eq(0)
+      .should("have.text", "Username or password is incorrect.")
+      .should("be.visible");
+  });
 });
