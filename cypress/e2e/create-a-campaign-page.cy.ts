@@ -110,4 +110,90 @@ describe("sign-in-form", () => {
       .should("be.visible")
       .should("be.enabled");
   });
+
+  it("displays the Create a Campaign form at a mobile screen size", () => {
+    cy.viewport(360, 700);
+
+    cy.get("h1")
+      .should("have.text", "Create a new campaign")
+      .should("be.visible");
+
+    cy.get("h2")
+      .eq(0)
+      .should(
+        "have.text",
+        "Design a tailored advertising strategy to reach your ideal audience",
+      )
+      .should("be.visible");
+
+    cy.get("p")
+      .eq(0)
+      .should(
+        "have.text",
+        "Name your campaign, set your Budget Goal to align with your financial objectives, and define the start and end dates to control the campaign's duration. Ensure your campaign reaches your target demographic, viewing platform and publishers of choice by choosing from the options below.",
+      )
+      .should("be.visible");
+
+    cy.get("h2")
+      .eq(1)
+      .should("have.text", "Campaign Details")
+      .should("be.visible");
+
+    cy.get("input").should("have.length", 12);
+
+    cy.get("label").eq(0).should("have.text", "Name").should("be.visible");
+    cy.get("input").eq(0).should("be.enabled");
+
+    cy.get("label").eq(1).should("have.text", "Budget").should("be.visible");
+    cy.get("input").eq(1).should("be.enabled");
+
+    //  So I'd like to test the defaults, like that the start date is today,
+    //  end date is tomorrow, etc, but I've missed some timezone bugs in the past,
+    //  so I'd like to clarify things like "Should it be today in UTC or the user's timezone?" first.
+    cy.get("label")
+      .eq(2)
+      .should("have.text", "Start Date")
+      .should("be.visible");
+    cy.get("input").eq(2).should("be.enabled");
+
+    cy.get("label").eq(3).should("have.text", "End Date").should("be.visible");
+    cy.get("input").eq(3).should("be.enabled");
+
+    cy.get("label")
+      .eq(4)
+      .should("have.text", "Publishers")
+      .should("be.visible");
+    cy.get("input").eq(4).should("be.enabled");
+
+    cy.get("label").eq(5).should("have.text", "Devices").should("be.visible");
+    cy.get("input").eq(5).should("be.enabled");
+
+    cy.get("h2").eq(2).should("have.text", "Demographic").should("be.visible");
+
+    cy.get("label").eq(6).should("have.text", "Gender").should("be.visible");
+    cy.get("input").eq(6).should("be.enabled").should("have.value", "Any");
+
+    cy.get("label").eq(7).should("have.text", "Ages").should("be.visible");
+    cy.get("input").eq(7).should("be.enabled");
+
+    cy.get("h2").eq(3).should("have.text", "Geography").should("be.visible");
+
+    cy.get("label").eq(8).should("have.text", "Country").should("be.visible");
+    cy.get("input").eq(8).should("be.enabled");
+
+    cy.get("label").eq(9).should("have.text", "State").should("be.visible");
+    cy.get("input").eq(9).should("be.enabled");
+
+    cy.get("label").eq(10).should("have.text", "City").should("be.visible");
+    cy.get("input").eq(10).should("be.enabled");
+
+    cy.get("label").eq(11).should("have.text", "Zip Code").should("be.visible");
+    cy.get("input").eq(11).should("be.enabled");
+
+    cy.get("button")
+      .eq(4)
+      .should("have.text", "Create Campaign")
+      .should("be.visible")
+      .should("be.enabled");
+  });
 });
