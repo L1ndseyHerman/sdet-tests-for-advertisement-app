@@ -28,6 +28,17 @@ describe("404-page", () => {
 
   const pageChangeTimeout = 50000;
 
+  it("redirects to the starting page if you click the Go To Homepage button when logged out", () => {
+    cy.visit("http://localhost:3000/fake", { failOnStatusCode: false });
+
+    cy.get("button").eq(1).click();
+
+    cy.url({ timeout: pageChangeTimeout }).should(
+      "equal",
+      "http://localhost:3000/",
+    );
+  });
+
   it("can go to the 404 page if you're logged in", () => {
     cy.visit("http://localhost:3000/login", { timeout: pageChangeTimeout });
 
@@ -57,6 +68,30 @@ describe("404-page", () => {
       .should("have.text", "Go To Homepage")
       .should("be.visible")
       .should("be.enabled");
+  });
+
+  it("redirects to the starting page if you click the Go To Homepage button when logged in", () => {
+    cy.visit("http://localhost:3000/login", { timeout: pageChangeTimeout });
+
+    cy.url().should("equal", "http://localhost:3000/login");
+
+    cy.get("input").eq(0).type("1@test.com");
+    cy.get("input").eq(1).type("Test123");
+    cy.get("button").eq(1).click();
+
+    cy.url({ timeout: pageChangeTimeout }).should(
+      "equal",
+      "http://localhost:3000/customer/campaigns",
+    );
+
+    cy.visit("http://localhost:3000/fake", { failOnStatusCode: false });
+
+    cy.get("button").eq(2).click();
+
+    cy.url({ timeout: pageChangeTimeout }).should(
+      "equal",
+      "http://localhost:3000/",
+    );
   });
 
   it("can go to the 404 page on a phone", () => {
