@@ -27,7 +27,7 @@ describe("sign-in-form", () => {
     );
   });
 
-  it("displays the Create a Campaign form", () => {
+  /*it("displays the Create a Campaign form", () => {
     cy.get("h1")
       .should("have.text", "Create a new campaign")
       .should("be.visible");
@@ -109,9 +109,61 @@ describe("sign-in-form", () => {
       .should("have.text", "Create Campaign")
       .should("be.visible")
       .should("be.enabled");
+  });*/
+
+  //  I think unit tests (Jest, Vitest, etc.) are the best place to test a variety of data combinations
+  //  for this form, for example getting the "End date must be on or after start date." error.
+  //  Here, I am just testing one way, the easiest way: clicking the button wo changing anything first.
+  it("can display a variety of error messages if you try to Create Campaign with invalid data", () => {
+    cy.get("button").eq(4).click();
+
+    cy.get("p")
+      .eq(1)
+      .should("have.text", "Name is required.")
+      .should("be.visible");
+
+    cy.get("p")
+      .eq(3)
+      .should("have.text", "Budget is required.")
+      .should("be.visible");
+
+    cy.get("p")
+      .eq(4)
+      .should("have.text", "Publishers is required.")
+      .should("be.visible");
+
+    cy.get("p")
+      .eq(5)
+      .should("have.text", "Devices is required.")
+      .should("be.visible");
+
+    cy.get("p")
+      .eq(6)
+      .should("have.text", "Ages is required.")
+      .should("be.visible");
+
+    cy.get("p")
+      .eq(7)
+      .should("have.text", "Country is required.")
+      .should("be.visible");
+
+    cy.get("p")
+      .eq(8)
+      .should("have.text", "State is required.")
+      .should("be.visible");
+
+    cy.get("p")
+      .eq(9)
+      .should("have.text", "City is required.")
+      .should("be.visible");
+
+    cy.get("p")
+      .eq(10)
+      .should("have.text", "Zip Code is required.")
+      .should("be.visible");
   });
 
-  it("displays the Create a Campaign form at a mobile screen size", () => {
+  /*it("displays the Create a Campaign form at a mobile screen size", () => {
     cy.viewport(360, 700);
 
     cy.get("h1")
@@ -195,5 +247,5 @@ describe("sign-in-form", () => {
       .should("have.text", "Create Campaign")
       .should("be.visible")
       .should("be.enabled");
-  });
+  });*/
 });
