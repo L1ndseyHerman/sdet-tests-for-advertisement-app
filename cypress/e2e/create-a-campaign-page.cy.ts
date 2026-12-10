@@ -27,7 +27,7 @@ describe("create-a-campaign-page", () => {
     );
   });
 
-  /*it("displays the Create a Campaign form", () => {
+  it("displays the Create a Campaign form", () => {
     cy.get("h1")
       .should("have.text", "Create a new campaign")
       .should("be.visible");
@@ -109,12 +109,12 @@ describe("create-a-campaign-page", () => {
       .should("have.text", "Create Campaign")
       .should("be.visible")
       .should("be.enabled");
-  });*/
+  });
 
   //  I think unit tests (Jest, Vitest, etc.) are the best place to test a variety of data combinations
   //  for this form, for example getting the "End date must be on or after start date." error.
   //  Here, I am just testing one way, the easiest way: clicking the button wo changing anything first.
-  /*it("can display a variety of error messages if you try to Create Campaign with invalid data", () => {
+  it("can display a variety of error messages if you try to Create Campaign with invalid data", () => {
     cy.get("button").eq(4).click();
 
     cy.get("p")
@@ -161,7 +161,7 @@ describe("create-a-campaign-page", () => {
       .eq(10)
       .should("have.text", "Zip Code is required.")
       .should("be.visible");
-  });*/
+  });
 
   //  Uh... a lot of this data shouldn't be valid....
   it("lets you create a campaign with valid data", () => {
@@ -196,50 +196,52 @@ describe("create-a-campaign-page", () => {
     cy.contains("label", "City").parent().find("input").type("Yikes!");
     cy.contains("label", "Zip Code").parent().find("input").type("44060");
 
-    /*cy.intercept("POST", "/customer/campaigns/create", (req) => {
-      expect(req.body).to.have.property("name", "?!?!");
-
-      // Optional: Mock the response so it doesn't hit the real server
-      req.reply({
-        statusCode: 201,
-        body: { id: 123, success: true },
-      });
+    //  I'm lost on why the http response for this is 128 lines of code about
+    //  node_modules instead of something normal, going to mock a 201 bec that's
+    //  what the C#.NET backends I'm used to might return:
+    cy.intercept("POST", "**/customer/campaigns/create", {
+      statusCode: 201,
     }).as("createCampaign");
 
-    // Trigger action...
     cy.get("button").eq(4).click();
 
     //  Make sure the button disables so u can't submit data twice!
     cy.get("button").eq(4).should("be.visible").should("be.disabled");
-    cy.wait("@createCampaign");*/
 
-    // 1. Set up the intercept before triggering the form/action
-
-    //  I'm lost on why the response for this is 128 lines of code about
-    //  node_modules instead of something normal, going to mock a 201 bec that's
-    //  what the C#.NET backends I'm used to might return:
-    //cy.intercept("POST", "**/customer/campaigns/create").as("createCampaign");
-    cy.intercept("POST", "**/customer/campaigns/create", {
-      statusCode: 201,
-      body: { success: true }, // Adjust to match what your frontend expects back
-    }).as("createCampaign");
-
-    // 2. Trigger the POST request in your app
-    cy.get("button").eq(4).click();
-
-    // 3. Wait for the request and check index [1] of the request body
     cy.wait("@createCampaign").then((interception) => {
-      // Handle cases where the body might arrive as a raw JSON string vs. parsed array
-      const body =
-        typeof interception.request.body === "string"
-          ? JSON.parse(interception.request.body)
-          : interception.request.body;
+      const body = JSON.parse(interception.request.body);
 
       expect(body[1].name).to.equal("?!?!");
+
+      expect(body[1].budget).to.equal("Not an amount in dollars!");
+
+      //  Again, I'm not sure about timezones, seems like the dates may be in UTC, but should they be?
+      //  startDate
+
+      //  endDate
+
+      expect(body[1].publishers[0]).to.equal("Hulu");
+      expect(body[1].publishers[1]).to.equal("Discovery");
+
+      expect(body[1].devices[0]).to.equal("CTV");
+      expect(body[1].devices[1]).to.equal("Web Browser");
+
+      expect(body[1].demographic.gender).to.equal("Any");
+
+      expect(body[1].demographic.ages[0]).to.equal("< 5 yrs");
+      expect(body[1].demographic.ages[1]).to.equal("6 yrs - 12 yrs");
+
+      expect(body[1].geography.country).to.equal("?");
+
+      expect(body[1].geography.state).to.equal("!");
+
+      expect(body[1].geography.city).to.equal("Yikes!");
+
+      expect(body[1].geography.zipCode).to.equal("44060");
     });
   });
 
-  /*it("displays the Create a Campaign form at a mobile screen size", () => {
+  it("displays the Create a Campaign form at a mobile screen size", () => {
     cy.viewport(360, 700);
 
     cy.get("h1")
@@ -323,5 +325,5 @@ describe("create-a-campaign-page", () => {
       .should("have.text", "Create Campaign")
       .should("be.visible")
       .should("be.enabled");
-  });*/
+  });
 });
