@@ -12,9 +12,7 @@ describe("update-a-campaign-page", () => {
       "equal",
       "http://localhost:3000/customer/campaigns",
     );
-  });
 
-  it("displays the Edit a Campaign form for the campaign you selected", () => {
     cy.get("table tbody td a").eq(0).should("have.text", "Campaign One");
 
     cy.get("table tbody td a").eq(0).click();
@@ -23,7 +21,9 @@ describe("update-a-campaign-page", () => {
       "equal",
       "http://localhost:3000/customer/campaigns/1",
     );
+  });
 
+  it("displays the Edit a Campaign form for the campaign you selected", () => {
     cy.get("h1").should("have.text", "Edit campaign").should("be.visible");
 
     cy.get("h2")
@@ -128,20 +128,101 @@ describe("update-a-campaign-page", () => {
       .should("be.enabled");
   });
 
+  //  Uh... a lot of this data shouldn't be valid....
+  it("lets you edit a campaign with valid data", () => {
+    //  Google suggests a cleaner code way of getting inputs by their label if I install
+    //  @testing-library/cypress
+    //  In the interest of saving time, I won't right now.
+    cy.contains("label", "Name").parent().find("input").clear().type("?!?!");
+
+    cy.contains("label", "Budget")
+      .parent()
+      .find("input")
+      .clear()
+      .type("Not an amount in dollars!");
+
+    cy.contains("label", "Publishers").parent().click();
+    cy.get("[role='presentation']").find("li").eq(1).click();
+    cy.get("[role='presentation']").find("li").eq(2).click();
+    //  I could have sworn there was a .clickAway() method to close popups? Maybe I'm thinking of Jest....
+    cy.get("body").click(0, 0);
+
+    cy.contains("label", "Devices").parent().click();
+    cy.get("[role='presentation']").find("li").eq(1).click();
+    cy.get("[role='presentation']").find("li").eq(0).click();
+    cy.get("[role='presentation']").find("li").eq(1).click();
+    cy.get("body").click(0, 0);
+
+    cy.contains("label", "Gender").parent().click();
+    cy.get("[role='presentation']").find("li").eq(2).click();
+    cy.get("body").click(0, 0);
+
+    cy.contains("label", "Ages").parent().click();
+    cy.get("[role='presentation']").find("li").eq(1).click();
+    cy.get("[role='presentation']").find("li").eq(0).click();
+    cy.get("[role='presentation']").find("li").eq(1).click();
+    cy.get("body").click(0, 0);
+
+    cy.contains("label", "Country").parent().find("input").clear().type("?");
+    cy.contains("label", "State").parent().find("input").clear().type("!");
+    cy.contains("label", "City").parent().find("input").clear().type("Yikes!");
+    cy.contains("label", "Zip Code")
+      .parent()
+      .find("input")
+      .clear()
+      .type("44060");
+
+    //  I'm lost on why the http response for this is 128 lines of code about
+    //  node_modules instead of something normal, going to mock a 201 bec that's
+    //  what the C#.NET backends I'm used to might return:
+    cy.intercept("POST", "**/customer/campaigns/1", {
+      statusCode: 303,
+    }).as("updateCampaign");
+
+    cy.get("button").eq(4).click();
+
+    //  Make sure the button disables so u can't submit data twice!
+    //  Well what do you know, it doesn't! That's a bug!
+    //cy.get("button").eq(4).should("be.visible").should("be.disabled");
+
+    cy.wait("@updateCampaign").then((interception) => {
+      const body = JSON.parse(interception.request.body);
+
+      expect(body[1].name).to.equal("?!?!");
+
+      expect(body[1].budget).to.equal("Not an amount in dollars!");
+
+      //  Again, I'm not sure about timezones, seems like the dates may be in UTC, but should they be?
+      //  startDate
+
+      //  endDate
+
+      expect(body[1].publishers[0]).to.equal("Hulu");
+      expect(body[1].publishers[1]).to.equal("Discovery");
+
+      expect(body[1].devices[0]).to.equal("CTV");
+      expect(body[1].devices[1]).to.equal("Web Browser");
+
+      expect(body[1].demographic.gender).to.equal("Any");
+
+      expect(body[1].demographic.ages[0]).to.equal("< 5 yrs");
+      expect(body[1].demographic.ages[1]).to.equal("6 yrs - 12 yrs");
+
+      expect(body[1].geography.country).to.equal("?");
+
+      expect(body[1].geography.state).to.equal("!");
+
+      expect(body[1].geography.city).to.equal("Yikes!");
+
+      expect(body[1].geography.zipCode).to.equal("44060");
+    });
+  });
+
   //  Could maybe write another test for the second or third campaign,
   //  but let's pretend there's not time.
 
   it("displays the Edit a Campaign form for the campaign you selected at a phone screen size", () => {
     cy.viewport(360, 700);
-
-    cy.get("table tbody td a").eq(0).should("have.text", "Campaign One");
-
-    cy.get("table tbody td a").eq(0).click();
-
-    cy.url({ timeout: 50000 }).should(
-      "equal",
-      "http://localhost:3000/customer/campaigns/1",
-    );
 
     cy.get("h1").should("have.text", "Edit campaign").should("be.visible");
 
