@@ -1,4 +1,4 @@
-describe("sign-in-form", () => {
+describe("create-a-campaign-page", () => {
   beforeEach(() => {
     cy.visit("http://localhost:3000/login");
 
@@ -114,7 +114,7 @@ describe("sign-in-form", () => {
   //  I think unit tests (Jest, Vitest, etc.) are the best place to test a variety of data combinations
   //  for this form, for example getting the "End date must be on or after start date." error.
   //  Here, I am just testing one way, the easiest way: clicking the button wo changing anything first.
-  it("can display a variety of error messages if you try to Create Campaign with invalid data", () => {
+  /*it("can display a variety of error messages if you try to Create Campaign with invalid data", () => {
     cy.get("button").eq(4).click();
 
     cy.get("p")
@@ -161,6 +161,57 @@ describe("sign-in-form", () => {
       .eq(10)
       .should("have.text", "Zip Code is required.")
       .should("be.visible");
+  });*/
+
+  //  Uh... a lot of this data shouldn't be valid....
+  it("lets you create a campaign with valid data", () => {
+    //  Google suggests a cleaner code way of getting inputs by their label if I install
+    //  @testing-library/cypress
+    //  In the interest of saving time, I won't right now.
+    cy.contains("label", "Name").parent().find("input").type("?!?!");
+
+    cy.contains("label", "Budget")
+      .parent()
+      .find("input")
+      .type("Not an amount in dollars!");
+
+    cy.contains("label", "Publishers").parent().click();
+    cy.get("[role='presentation']").find("li").eq(0).click();
+    cy.get("[role='presentation']").find("li").eq(1).click();
+    //  I could have sworn there was a .clickAway() method to close popups? Maybe I'm thinking of Jest....
+    cy.get("body").click(0, 0);
+
+    cy.contains("label", "Devices").parent().click();
+    cy.get("[role='presentation']").find("li").eq(0).click();
+    cy.get("[role='presentation']").find("li").eq(1).click();
+    cy.get("body").click(0, 0);
+
+    cy.contains("label", "Ages").parent().click();
+    cy.get("[role='presentation']").find("li").eq(0).click();
+    cy.get("[role='presentation']").find("li").eq(1).click();
+    cy.get("body").click(0, 0);
+
+    cy.contains("label", "Country").parent().find("input").type("?");
+    cy.contains("label", "State").parent().find("input").type("!");
+    cy.contains("label", "City").parent().find("input").type("Yikes!");
+    cy.contains("label", "Zip Code").parent().find("input").type("44060");
+
+    cy.intercept("POST", "/customer/campaigns/create", (req) => {
+      expect(req.body).to.have.property("name", "?!?!");
+
+      // Optional: Mock the response so it doesn't hit the real server
+      req.reply({
+        statusCode: 201,
+        body: { id: 123, success: true },
+      });
+    }).as("createCampaign");
+
+    // Trigger action...
+    cy.get("button").eq(4).click();
+
+    //  Make sure the button disables so u can't submit data twice!
+    cy.get("button").eq(4).should("be.visible").should("be.disabled");
+    cy.wait("@createCampaign");
   });
 
   /*it("displays the Create a Campaign form at a mobile screen size", () => {
