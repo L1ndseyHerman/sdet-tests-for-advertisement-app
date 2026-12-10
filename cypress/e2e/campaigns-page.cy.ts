@@ -110,6 +110,10 @@ describe("campaigns-page", () => {
   //  Having some trouble with this test, might come back to it later
   //  It would also be nice to log out and then log in as a different user,
   //  but can't do that if can't even log out :(
+
+  //  Actually why does this even try to go to /customer/campaigns when you log out?
+  //  It would make more sense to go straight to the login form.
+  //  Let's just hold off on logout tests until it does that maybe.
   /*it("lets you log out", () => {
     //  So do the other pages, but since this is the starting one I'll just test it here:
     cy.get("button")
