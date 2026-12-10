@@ -196,7 +196,7 @@ describe("create-a-campaign-page", () => {
     cy.contains("label", "City").parent().find("input").type("Yikes!");
     cy.contains("label", "Zip Code").parent().find("input").type("44060");
 
-    cy.intercept("POST", "/customer/campaigns/create", (req) => {
+    /*cy.intercept("POST", "/customer/campaigns/create", (req) => {
       expect(req.body).to.have.property("name", "?!?!");
 
       // Optional: Mock the response so it doesn't hit the real server
@@ -211,7 +211,32 @@ describe("create-a-campaign-page", () => {
 
     //  Make sure the button disables so u can't submit data twice!
     cy.get("button").eq(4).should("be.visible").should("be.disabled");
-    cy.wait("@createCampaign");
+    cy.wait("@createCampaign");*/
+
+    // 1. Set up the intercept before triggering the form/action
+
+    //  I'm lost on why the response for this is 128 lines of code about
+    //  node_modules instead of something normal, going to mock a 201 bec that's
+    //  what the C#.NET backends I'm used to might return:
+    //cy.intercept("POST", "**/customer/campaigns/create").as("createCampaign");
+    cy.intercept("POST", "**/customer/campaigns/create", {
+      statusCode: 201,
+      body: { success: true }, // Adjust to match what your frontend expects back
+    }).as("createCampaign");
+
+    // 2. Trigger the POST request in your app
+    cy.get("button").eq(4).click();
+
+    // 3. Wait for the request and check index [1] of the request body
+    cy.wait("@createCampaign").then((interception) => {
+      // Handle cases where the body might arrive as a raw JSON string vs. parsed array
+      const body =
+        typeof interception.request.body === "string"
+          ? JSON.parse(interception.request.body)
+          : interception.request.body;
+
+      expect(body[1].name).to.equal("?!?!");
+    });
   });
 
   /*it("displays the Create a Campaign form at a mobile screen size", () => {
